@@ -20,7 +20,7 @@
 body { margin: 0; }
 [hidden] { display: none !important; }
 
-button, select {
+button, select, a.button {
   font: inherit;
   font-size: 0.9rem;
   color: var(--ink);
@@ -30,7 +30,8 @@ button, select {
   padding: 0.35rem 0.8rem;
   cursor: pointer;
 }
-button:hover, select:hover { border-color: var(--clay-edge); }
+button:hover, select:hover, a.button:hover { border-color: var(--clay-edge); }
+a.button { text-decoration: none; display: inline-block; }
 button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
 button.primary:hover { background: #000; }
 

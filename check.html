@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fingering check · OCarena</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/check.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+  <script type="module" src="js/check.js"></script>
+</head>
+<body>
+  <header class="toolbar">
+    <a class="brand" href="index.html">OCarena</a>
+    <div class="tools">
+      <div class="segmented" role="group" aria-label="Which notes">
+        <button type="button" data-filter="all" aria-pressed="true">All notes</button>
+        <button type="button" data-filter="check" aria-pressed="false">Unsure only</button>
+      </div>
+      <button type="button" id="print">Print</button>
+      <button type="button" id="copy" class="primary">Copy results</button>
+    </div>
+  </header>
+
+  <main>
+    <h1>Fingering check</h1>
+    <p class="meta"><span id="inst-name"></span> · <span id="progress"></span></p>
+
+    <details class="howto" open>
+      <summary>How to check a note</summary>
+      <div class="hole-map">
+        <div id="hole-map"></div>
+        <p class="map-caption">
+          Looking down at the top, with the mouthpiece end on the left. Left-side holes are your left hand.<br>
+          <b>I</b> index · <b>M</b> middle · <b>R</b> ring · <b>P</b> pinky · <b>s</b> subhole ·
+          <b>T</b> thumb holes (underneath, drawn below)
+        </p>
+      </div>
+      <ol>
+        <li><b>First, check the layout.</b> Compare your ocarina with the map above. The two tiny holes (subholes) should sit just below your middle-finger holes. If they're somewhere else, stop and tell me, because the diagrams would be wrong.</li>
+        <li><b>Set up a tuner.</b> Use any chromatic tuner app, with the phone about an arm's length away in a quiet room. Your alto C plays at concert pitch, so the tuner should show the same letter as the card. Ignore the octave number; tuners count octaves differently.</li>
+        <li><b>Warm up on C5.</b> Cover every hole and play a soft, steady note. Adjust your breath until the tuner reads C, close to 0. That's your baseline breath.</li>
+        <li><b>Play each card.</b> Cover holes with the flat pads of your fingers, not the tips; a tiny leak makes notes airy or sharp. Hold the note steady for a couple of seconds and read the tuner. Low notes want softer breath, high notes firmer.</li>
+        <li><b>Record it.</b> Mark <i>In tune</i> if the letter matches and it's within about 20 cents. Mark <i>Sharp</i> or <i>Flat</i> if the letter is right but it's further off, or only lands with odd breath. Mark <i>Wrong note</i> if the tuner shows a different letter, and type what it showed.</li>
+      </ol>
+      <p class="tip"><b>Terms:</b> <i>Half</i> means cover about half the hole: roll or slide the finger so part of the hole is open. A <i>subhole</i> is covered by sliding your middle finger forward so its pad seals both holes. <i>Cross fingering</i> means a lower hole stays covered while one above it is open. It feels odd but is normal for sharps.</p>
+    </details>
+
+    <div id="cards" class="cards"></div>
+  </main>
+  <div id="toast" class="toast" hidden></div>
+</body>
+</html>

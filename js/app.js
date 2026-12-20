@@ -23,7 +23,7 @@ const els = {
   source: $('source'),
   problems: $('problems'),
   sample: $('sample'),
-  layoutButtons: document.querySelectorAll('[data-layout]'),
+  layout: $('layout'),
 };
 
 let instrument;
@@ -42,7 +42,7 @@ async function init() {
 
   for (const s of SAMPLES) els.sample.append(new Option(s.name, s.file));
 
-  els.layoutButtons.forEach(btn => btn.addEventListener('click', () => setLayout(btn.dataset.layout)));
+  els.layout.addEventListener('change', () => setLayout(els.layout.value));
   $('print').addEventListener('click', () => window.print());
   $('edit-btn').addEventListener('click', () => { location.hash = 'edit'; });
   $('done-btn').addEventListener('click', () => { location.hash = ''; });
@@ -146,7 +146,7 @@ function setLayout(id) {
   if (!instrument.layouts[id]) id = Object.keys(instrument.layouts)[0];
   layoutId = id;
   localStorage.setItem(STORE.layout, id);
-  els.layoutButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.layout === id)));
+  els.layout.value = id;
   if (location.hash !== '#edit') renderView();
 }
 

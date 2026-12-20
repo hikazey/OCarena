@@ -13,10 +13,11 @@
     <span class="brand">OCarena</span>
 
     <div id="view-tools" class="tools">
-      <div class="segmented" role="group" aria-label="Diagram style">
-        <button type="button" data-layout="outline" aria-pressed="true">Outline</button>
-        <button type="button" data-layout="dots" aria-pressed="false">Dots</button>
-      </div>
+      <select id="layout" aria-label="Diagram style">
+        <option value="outline">Outline diagram</option>
+        <option value="dots">Dot chart</option>
+      </select>
+      <a class="button" href="check.html">Fingering check</a>
       <button type="button" id="print">Print</button>
       <button type="button" id="edit-btn" class="primary">Edit</button>
     </div>
