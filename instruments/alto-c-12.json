@@ -1,0 +1,85 @@
+{
+  "id": "alto-c-12",
+  "name": "12-hole alto C",
+  "description": "Standard Asian (Taiwanese-layout) fingerings for a 12-hole alto C ocarina. Fingerings marked check:true are uncertain: sources disagree or don't list them.",
+  "holes": [
+    { "id": "Lt", "label": "left thumb", "kind": "thumb" },
+    { "id": "Li", "label": "left index", "kind": "top" },
+    { "id": "Lm", "label": "left middle", "kind": "top" },
+    { "id": "Lr", "label": "left ring", "kind": "top" },
+    { "id": "Lp", "label": "left pinky", "kind": "top" },
+    { "id": "Ri", "label": "right index", "kind": "top" },
+    { "id": "Rm", "label": "right middle", "kind": "top" },
+    { "id": "Rr", "label": "right ring", "kind": "top" },
+    { "id": "Rp", "label": "right pinky", "kind": "top" },
+    { "id": "Rt", "label": "right thumb", "kind": "thumb" },
+    { "id": "Lsub", "label": "left subhole", "kind": "sub" },
+    { "id": "Rsub", "label": "right subhole", "kind": "sub" }
+  ],
+  "layouts": {
+    "outline": {
+      "viewBox": "0 0 200 124",
+      "parts": [
+        { "class": "mouthpiece", "d": "M6,50 h22 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-22 a4,4 0 0 1 -4,-4 v-12 a4,4 0 0 1 4,-4 z" },
+        { "class": "body", "d": "M14,58 C14,30 60,12 110,12 C160,12 194,32 194,56 C194,80 160,98 110,98 C60,98 14,86 14,58 Z" }
+      ],
+      "holes": {
+        "Li": { "x": 40, "y": 40, "r": 9 },
+        "Lm": { "x": 62, "y": 31, "r": 9.5 },
+        "Lr": { "x": 85, "y": 33, "r": 9.5 },
+        "Lp": { "x": 102, "y": 53, "r": 7 },
+        "Ri": { "x": 123, "y": 35, "r": 9.5 },
+        "Rm": { "x": 145, "y": 31, "r": 9 },
+        "Rr": { "x": 164, "y": 39, "r": 8 },
+        "Rp": { "x": 177, "y": 58, "r": 5 },
+        "Lsub": { "x": 62, "y": 52, "r": 4.5 },
+        "Rsub": { "x": 145, "y": 51, "r": 4.5 },
+        "Lt": { "x": 64, "y": 114, "r": 8.5 },
+        "Rt": { "x": 132, "y": 114, "r": 8.5 }
+      }
+    },
+    "dots": {
+      "viewBox": "0 0 90 58",
+      "parts": [
+        { "class": "divider", "d": "M17,2 V56" }
+      ],
+      "holes": {
+        "Lt": { "x": 7, "y": 11, "r": 6 },
+        "Li": { "x": 30, "y": 11, "r": 6.5 },
+        "Lm": { "x": 45, "y": 11, "r": 6.5 },
+        "Lr": { "x": 60, "y": 11, "r": 6.5 },
+        "Lp": { "x": 75, "y": 11, "r": 6 },
+        "Lsub": { "x": 45, "y": 24.5, "r": 3.2 },
+        "Rt": { "x": 7, "y": 40, "r": 6 },
+        "Ri": { "x": 30, "y": 40, "r": 6.5 },
+        "Rm": { "x": 45, "y": 40, "r": 6.5 },
+        "Rr": { "x": 60, "y": 40, "r": 6 },
+        "Rp": { "x": 75, "y": 40, "r": 4.5 },
+        "Rsub": { "x": 45, "y": 53.5, "r": 3.2 }
+      }
+    }
+  },
+  "fingerings": {
+    "A4": { "closed": "Lt Li Lm Lr Lp Rt Ri Rm Rr Rp Lsub Rsub" },
+    "A#4": { "closed": "Lt Li Lm Lr Lp Rt Ri Rm Rr Rp Rsub", "half": "Lsub", "check": true, "note": "No source lists it. Half-covering the left subhole is a guess." },
+    "B4": { "closed": "Lt Li Lm Lr Lp Rt Ri Rm Rr Rp Rsub" },
+    "C5": { "closed": "Lt Li Lm Lr Lp Rt Ri Rm Rr Rp" },
+    "C#5": { "closed": "Lt Li Lm Lr Lp Rt Ri Rm Rr", "half": "Rp", "check": true, "note": "Half-hole the right pinky." },
+    "D5": { "closed": "Lt Li Lm Lr Lp Rt Ri Rm Rr" },
+    "D#5": { "closed": "Lt Li Lm Lr Lp Rt Ri Rm Rp", "check": true, "note": "Cross fingering: right ring up, pinky down." },
+    "E5": { "closed": "Lt Li Lm Lr Lp Rt Ri Rm" },
+    "F5": { "closed": "Lt Li Lm Lr Lp Rt Ri" },
+    "F#5": { "closed": "Lt Li Lm Lr Lp Rt Rm Rp", "check": true, "note": "Cross fingering. Some charts half-hole the pinky instead." },
+    "G5": { "closed": "Lt Li Lm Lr Lp Rt" },
+    "G#5": { "closed": "Lt Li Lm Lp Rt Rr", "check": true, "note": "Cross fingering." },
+    "A5": { "closed": "Lt Li Lm Lp Rt", "note": "Some charts also keep right index and middle down." },
+    "A#5": { "closed": "Lt Li Lp Rt Rr", "check": true, "note": "Cross fingering." },
+    "B5": { "closed": "Lt Li Lp Rt" },
+    "C6": { "closed": "Lt Lp Rt" },
+    "C#6": { "closed": "Lp Rt Rr", "check": true, "note": "Listed without an octave in the source." },
+    "D6": { "closed": "Lp Rt" },
+    "D#6": { "closed": "Lm Lp", "check": true, "note": "Listed without an octave in the source." },
+    "E6": { "closed": "Lp", "note": "Asian fingering. Italian fingering covers the right thumb instead." },
+    "F6": { "closed": "" }
+  }
+}

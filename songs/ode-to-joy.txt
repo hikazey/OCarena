@@ -1,0 +1,9 @@
+title: Ode to Joy
+bpm: 100
+time: 4/4
+// Beethoven, in G so it fits the ocarina.
+
+B5 q B5 C6 D6 | D6 C6 B5 A5 | G5 G5 A5 B5 | B5 q. A5 e A5 h
+B5 q B5 C6 D6 | D6 C6 B5 A5 | G5 G5 A5 B5 | A5 q. G5 e G5 h
+A5 q A5 B5 G5 | A5 B5 e C6 B5 q G5 | A5 B5 e C6 B5 q A5 | G5 A5 D5 h
+B5 q B5 C6 D6 | D6 C6 B5 A5 | G5 G5 A5 B5 | A5 q. G5 e G5 h

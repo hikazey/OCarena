@@ -1,0 +1,18 @@
+@page { margin: 14mm; }
+
+:root { --paper: #fff; --clay: #f4f0ea; --cell-w: 84px; --diagram-w: 78px; }
+
+body { background: #fff; }
+.toolbar, .banner, #edit { display: none !important; }
+#view { display: block !important; }
+main { padding: 0; }
+
+.song-header h1 { font-size: 20pt; }
+.legend { margin-bottom: 8mm; }
+
+.measure, .event { break-inside: avoid; page-break-inside: avoid; }
+#song { gap: 0.4rem; }
+.line { row-gap: 0.4rem; }
+.event .name { font-size: 10pt; }
+
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

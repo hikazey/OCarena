@@ -1,0 +1,7 @@
+title: Chromatic scale (fingering check)
+bpm: 60
+time: 4/4
+// Every note the 12-hole alto C plays, low to high. Check each with a tuner.
+
+A4 q A#4 B4 C5 | C#5 D5 D#5 E5 | F5 F#5 G5 G#5
+A5 A#5 B5 C6 | C#6 D6 D#6 E6 | F6 w
