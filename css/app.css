@@ -213,7 +213,7 @@ body:not(.editing) { padding-bottom: 5rem; }
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1.5rem;
+  gap: 0.5rem 1rem;
   padding: 0.6rem 1.25rem;
   background: var(--panel);
   border-top: 1px solid var(--line);
@@ -222,12 +222,55 @@ body:not(.editing) { padding-bottom: 5rem; }
 .player button:disabled { opacity: 0.4; cursor: default; }
 #play { min-width: 5rem; }
 .position, .speed, .volume { font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-#speed, #volume { accent-color: var(--accent); width: 8rem; }
-#volume { width: 6rem; }
-#speed-label { min-width: 7.5rem; }
+#speed, #volume { accent-color: var(--accent); width: 6.5rem; }
+#volume { width: 5rem; }
+#speed-label { min-width: 7rem; }
 .player [data-switch]::before { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.45rem; border-radius: 50%; border: 1.5px solid var(--clay-edge); }
 .player [data-switch][aria-pressed="true"] { background: var(--clay); border-color: var(--clay-edge); }
 .player [data-switch][aria-pressed="true"]::before { background: var(--accent); border-color: var(--accent); }
+
+.transpose { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.6rem; font-size: 0.9rem; color: var(--muted); }
+.transpose button { padding: 0.2rem 0.6rem; }
+.transpose output { min-width: 1.8rem; text-align: center; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.transpose-note { color: var(--error); }
+
+/* Tied notes and triplets */
+.event.tied .name, .event .hold { color: var(--muted); font-weight: 400; }
+.event .hold { font-size: 0.8em; font-style: italic; }
+.glyph .triplet { font: italic 700 9px system-ui, sans-serif; }
+
+/* Import window */
+.dialog {
+  width: min(40rem, calc(100vw - 2rem));
+  padding: 1.25rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.dialog::backdrop { background: rgb(35 32 28 / 0.45); }
+.dialog h2 { margin: 0 0 0.4rem; font-size: 1.2rem; }
+.dialog p { margin: 0 0 0.75rem; font-size: 0.9rem; color: var(--muted); }
+.dialog textarea {
+  display: block;
+  width: 100%;
+  height: 14rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  resize: vertical;
+  font: 0.9rem/1.5 ui-monospace, "Cascadia Code", Consolas, monospace;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.dialog label { display: block; margin-bottom: 0.75rem; font-size: 0.9rem; }
+.dialog label select { max-width: 100%; margin-left: 0.4rem; }
+.report { list-style: none; margin: 0 0 1rem; padding: 0; font-size: 0.9rem; line-height: 1.5; }
+.report .title { font-weight: 600; }
+.report .warning { color: var(--warning); }
+.report .error { color: var(--error); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
 
 /* Bars wider than the screen wrap; on phones, fit four notes across. */
 .measure { flex-wrap: wrap; }

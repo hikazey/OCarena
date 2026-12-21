@@ -67,8 +67,8 @@ export class Player {
     this.queue = [
       ...countIn.clicks.map(c => ({ kind: 'count', ...c })),
       ...this.timeline.clicks.filter(c => c.beat >= event.start).map(c => ({ kind: 'metronome', ...c })),
-      ...this.timeline.events.slice(eventIndex).filter(e => e.type === 'note')
-        .map(e => ({ kind: 'tone', beat: e.start, midi: e.midi, beats: e.beats })),
+      ...this.timeline.events.slice(eventIndex).filter((e, i) => e.type === 'note' && (!e.tied || i === 0))
+        .map(e => ({ kind: 'tone', beat: e.start, midi: e.midi, beats: e.sound })),
     ].sort((a, b) => a.beat - b.beat);
 
     this.startIndex = eventIndex;

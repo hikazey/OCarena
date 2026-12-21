@@ -38,6 +38,10 @@ function renderEvent(event, instrument, layoutId) {
   }
 
   name.textContent = event.name;
+  if (event.tied) {
+    cell.classList.add('tied');
+    name.append(Object.assign(document.createElement('span'), { className: 'hold', textContent: ' hold' }));
+  }
   dur.append(durationGlyph(event.durToken, false));
 
   const fingering = instrument.fingering(event.midi);

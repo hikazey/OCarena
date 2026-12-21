@@ -13,6 +13,7 @@ const NOTE = {
   q: { head: 'filled', stem: true, flags: 0 },
   e: { head: 'filled', stem: true, flags: 1 },
   s: { head: 'filled', stem: true, flags: 2 },
+  x: { head: 'filled', stem: true, flags: 3 },
 };
 
 const REST = {
@@ -22,6 +23,8 @@ const REST = {
   e: '<circle cx="6.3" cy="9" r="1.9"/><path d="M6.6,10.8 C8.2,11 9.9,10.2 11,8.4 L7.6,20.5" class="stroke"/>',
   s: '<circle cx="7.3" cy="6.8" r="1.8"/><circle cx="5.8" cy="11.6" r="1.8"/>' +
      '<path d="M7.6,8.5 C9.2,8.7 10.8,7.9 12,6.2 L7.8,21 M6.1,13.3 C7.7,13.5 9.3,12.7 10.5,11.2" class="stroke"/>',
+  x: '<circle cx="8.3" cy="4.6" r="1.7"/><circle cx="7" cy="9.1" r="1.7"/><circle cx="5.7" cy="13.6" r="1.7"/>' +
+     '<path d="M8.6,6.2 C10,6.4 11.5,5.6 12.6,4 L7.8,21.5 M7.3,10.7 C8.7,10.9 10.2,10.1 11.3,8.6 M6,15.2 C7.4,15.4 8.9,14.6 10,13.1" class="stroke"/>',
 };
 
 export function durationGlyph(token, isRest) {
@@ -43,6 +46,7 @@ export function durationGlyph(token, isRest) {
     for (let i = 0; i < n.flags; i++) body += `<path d="${FLAG(3 + i * 4)}"/>`;
   }
   if (dotted) body += `<circle cx="15.5" cy="${isRest ? 12 : 19}" r="1.4"/>`;
+  if (token[1] === 't') body += '<text x="14" y="23" class="triplet">3</text>';
   svg.innerHTML = body;
   return svg;
 }

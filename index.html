@@ -26,6 +26,7 @@
       <select id="sample" aria-label="Load a sample song">
         <option value="">Load sample…</option>
       </select>
+      <button type="button" id="import-btn">Import ABC</button>
       <button type="button" id="done-btn" class="primary" title="Esc or Ctrl+Enter">Done</button>
     </div>
   </header>
@@ -35,6 +36,14 @@
       <div class="song-header">
         <h1 id="song-title"></h1>
         <p id="song-meta" class="meta"></p>
+        <div class="transpose" role="group" aria-label="Transpose">
+          <span>Transpose</span>
+          <button type="button" id="transpose-down" title="Down one semitone" aria-label="Down one semitone">&minus;</button>
+          <output id="transpose-value">0</output>
+          <button type="button" id="transpose-up" title="Up one semitone" aria-label="Up one semitone">+</button>
+          <button type="button" id="transpose-fit" title="Find the key with the most playable notes, then the fewest sharps">Fit to ocarina</button>
+          <span id="transpose-note" class="transpose-note"></span>
+        </div>
         <p class="legend">
           <span class="key closed"></span> covered
           <span class="key open"></span> open
@@ -59,10 +68,13 @@ time: 4/4
 E5 q E5 q F5 q G5 q | G5 h r h</pre>
         <dl class="cheatsheet-notes">
           <dt>Notes</dt><dd>Letter, optional # or b, octave: <code>C5</code> <code>F#5</code> <code>Bb5</code></dd>
-          <dt>Durations</dt><dd><code>w</code> whole, <code>h</code> half, <code>q</code> quarter, <code>e</code> eighth, <code>s</code> sixteenth. Add <code>.</code> for dotted: <code>q.</code></dd>
+          <dt>Durations</dt><dd><code>w</code> whole, <code>h</code> half, <code>q</code> quarter, <code>e</code> eighth, <code>s</code> sixteenth, <code>x</code> thirty-second. Add <code>.</code> for dotted: <code>q.</code></dd>
+          <dt>Triplets</dt><dd>Add <code>t</code>: <code>C5 et D5 E5</code> plays three notes in the time of two eighths</dd>
+          <dt>Ties</dt><dd>Add <code>~</code> to hold a note into the next one: <code>C5 h~ C5 e</code></dd>
           <dt>Shortcut</dt><dd>Leave the duration out to repeat the last one.</dd>
           <dt>Rest</dt><dd><code>r</code>, then a duration</dd>
           <dt>Bars</dt><dd><code>|</code> between bars. A new line of text starts a new line of music.</dd>
+          <dt>Transpose</dt><dd><code>transpose: 3</code> at the top moves the whole song up three semitones</dd>
           <dt>Comments</dt><dd><code>//</code> to the end of the line</dd>
         </dl>
       </aside>
@@ -89,5 +101,18 @@ E5 q E5 q F5 q G5 q | G5 h r h</pre>
       <output id="speed-label" for="speed"></output>
     </label>
   </footer>
+
+  <dialog id="import-dialog" class="dialog" aria-labelledby="import-title">
+    <h2 id="import-title">Import ABC</h2>
+    <p>Paste a tune in ABC notation, or open an .abc file. It should start with lines like <code>X:1</code>, <code>T:</code> and <code>K:</code>.</p>
+    <textarea id="abc-source" spellcheck="false" autocomplete="off" aria-label="ABC notation"></textarea>
+    <label class="file">Open a file <input type="file" id="abc-file" accept=".abc,.txt,text/plain"></label>
+    <label id="abc-tune-row" hidden>Tune <select id="abc-tune"></select></label>
+    <ul id="abc-report" class="report" aria-live="polite"></ul>
+    <div class="dialog-actions">
+      <button type="button" id="abc-cancel">Cancel</button>
+      <button type="button" id="abc-import" class="primary" disabled>Replace my song with this</button>
+    </div>
+  </dialog>
 </body>
 </html>

@@ -3,7 +3,7 @@
 :root { --paper: #fff; --clay: #f4f0ea; --cell-w: 84px; --diagram-w: 78px; }
 
 body { background: #fff; }
-.toolbar, .banner, #edit, .player { display: none !important; }
+.toolbar, .banner, #edit, .player, .transpose, .dialog { display: none !important; }
 #view { display: block !important; }
 main { padding: 0; }
 

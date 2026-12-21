@@ -3,6 +3,8 @@ import { loadInstrument } from './instrument.js';
 import { renderSong } from './song-view.js';
 import { midiToName } from './notes.js';
 import { createPlayback } from './playback.js';
+import { createImportDialog, notesOf, plural } from './import-dialog.js';
+import { bestShift, countUnplayable, setTranspose } from './transpose.js';
 
 const STORE = { song: 'ocarena.song', layout: 'ocarena.layout' };
 const INSTRUMENT_URL = 'instruments/alto-c-12.json';
@@ -72,15 +74,34 @@ async function init() {
     els.sample.value = '';
     if (!file) return;
     if (els.source.value.trim() && !confirm('Replace the current song with this sample?')) return;
-    text = await fetchText(file);
-    els.source.value = text;
-    localStorage.setItem(STORE.song, text);
+    setText(await fetchText(file));
     showProblems();
   });
+
+  const openImport = createImportDialog(instrument, song => {
+    setText(song);
+    location.hash = '';
+  });
+  $('import-btn').addEventListener('click', openImport);
+
+  $('transpose-down').addEventListener('click', () => transpose(parseSong(text).meta.transpose - 1));
+  $('transpose-up').addEventListener('click', () => transpose(parseSong(text).meta.transpose + 1));
+  $('transpose-fit').addEventListener('click', () => transpose(bestShift(notesOf(parseSong(text)), instrument)));
 
   window.addEventListener('hashchange', route);
   setLayout(layoutId);
   route();
+}
+
+function setText(value) {
+  text = value;
+  els.source.value = value;
+  localStorage.setItem(STORE.song, value);
+}
+
+function transpose(shift) {
+  setText(setTranspose(text, shift));
+  renderView();
 }
 
 function route() {
@@ -110,6 +131,13 @@ function renderView() {
   const { low, high } = instrument.range;
   els.meta.textContent =
     `\u2669 = ${song.meta.bpm} \u00B7 ${beats}/${unit} \u00B7 ${instrument.name} (${midiToName(low)}\u2013${midiToName(high)})`;
+
+  const written = notesOf(song);
+  const shift = song.meta.transpose;
+  const unplayable = countUnplayable(written.map(m => m + shift), instrument);
+  $('transpose-value').textContent = shift > 0 ? `+${shift}` : String(shift).replace('-', '\u2212');
+  $('transpose-note').textContent = unplayable ? `${plural(unplayable, 'note')} out of range` : '';
+  $('transpose-fit').disabled = !written.length;
 
   const n = song.errors.length;
   els.banner.hidden = n === 0;
