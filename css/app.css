@@ -221,8 +221,9 @@ body:not(.editing) { padding-bottom: 5rem; }
 .player .group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .player button:disabled { opacity: 0.4; cursor: default; }
 #play { min-width: 5rem; }
-.position, .speed { font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-#speed { accent-color: var(--accent); width: 10rem; }
+.position, .speed, .volume { font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+#speed, #volume { accent-color: var(--accent); width: 8rem; }
+#volume { width: 6rem; }
 #speed-label { min-width: 7.5rem; }
 .player [data-switch]::before { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.45rem; border-radius: 50%; border: 1.5px solid var(--clay-edge); }
 .player [data-switch][aria-pressed="true"] { background: var(--clay); border-color: var(--clay-edge); }

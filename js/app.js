@@ -115,8 +115,7 @@ function renderView() {
   els.banner.hidden = n === 0;
   els.banner.textContent = `${n} problem${n === 1 ? '' : 's'} in the song text. Click to fix.`;
 
-  renderSong(els.song, song, instrument, layoutId);
-  playback.attach(song, text);
+  playback.render(song, text, () => renderSong(els.song, song, instrument, layoutId));
 }
 
 function showProblems() {

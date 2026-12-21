@@ -5,7 +5,7 @@ import { buildTimeline, eventIndexAt } from './timeline.js';
 import { Player } from './player.js';
 
 const STORE = 'ocarena.playback';
-const DEFAULTS = { speed: 100, countIn: true, metronome: false, tone: true, scroll: true };
+const DEFAULTS = { speed: 100, volume: 85, countIn: true, metronome: false, tone: true, scroll: true };
 const MANUAL_SCROLL_MS = 2500; // leave the page alone this long after the user scrolls
 
 const $ = id => document.getElementById(id);
@@ -30,7 +30,34 @@ export function createPlayback(container) {
 
   // ---- Song ----
 
-  /** Call after every render. Keeps playing if only the diagram style changed. */
+  /**
+   * Draws the song with `draw`, then hooks up to the new cells. If the song text
+   * hasn't changed (only the diagram style has), it keeps playing and the music
+   * you're looking at stays at the same height on screen.
+   */
+  function render(song, key, draw) {
+    const restore = key === songKey ? holdPlace() : null;
+    draw();
+    attach(song, key);
+    restore?.();
+  }
+
+  function holdPlace() {
+    const top = window.scrollY;
+    if (player.playing && following()) {
+      const beat = heardBeat();
+      const offset = top - scrollTarget(beat);
+      return () => {
+        scrollY = Math.max(scrollTarget(beat) + offset, 0);
+        window.scrollTo(0, scrollY);
+      };
+    }
+    const index = cells.findIndex(c => c.getBoundingClientRect().bottom > 60); // below the toolbar
+    if (index < 0 || top === 0) return () => window.scrollTo(0, top);
+    const y = cells[index].getBoundingClientRect().top;
+    return () => window.scrollTo(0, window.scrollY + cells[index].getBoundingClientRect().top - y);
+  }
+
   function attach(song, key) {
     if (key !== songKey) {
       timeline = buildTimeline(song);
@@ -85,17 +112,27 @@ export function createPlayback(container) {
 
   function frame() {
     if (!player.playing) return;
-    const start = timeline.events[cursor].start;
-    const beat = Math.max(player.beat, start); // hold on the first note during the count-in
+    const beat = heardBeat();
     const index = eventIndexAt(timeline, beat);
     if (index !== cursor || !highlighted) { cursor = index; update(); }
-    if (settings.scroll && performance.now() > manualUntil) follow(beat);
+    if (following()) follow(beat);
     else scrollY = window.scrollY;
     raf = requestAnimationFrame(frame);
   }
 
-  /** Glide so the current row sits a third of the way down, at the song's own pace. */
+  const following = () => settings.scroll && performance.now() > manualUntil;
+
+  /** The playing position, held on the first note during the count-in. */
+  const heardBeat = () => Math.max(player.beat, timeline.events[cursor].start);
+
+  /** Glide with the music, at the song's own pace. */
   function follow(beat) {
+    scrollY += (scrollTarget(beat) - scrollY) * 0.08;
+    window.scrollTo(0, scrollY);
+  }
+
+  /** The scroll position that puts the current row a third of the way down. */
+  function scrollTarget(beat) {
     let i = rows.length - 1;
     while (i > 0 && rows[i].beat > beat) i--;
     const here = rows[i];
@@ -103,9 +140,7 @@ export function createPlayback(container) {
     let y = here.y;
     if (next) y += (next.y - here.y) * (beat - here.beat) / (next.beat - here.beat);
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    const target = Math.min(Math.max(y - window.innerHeight / 3, 0), max);
-    scrollY += (target - scrollY) * 0.08;
-    window.scrollTo(0, scrollY);
+    return Math.min(Math.max(y - window.innerHeight / 3, 0), max);
   }
 
   // ---- Display ----
@@ -138,6 +173,15 @@ export function createPlayback(container) {
     player.setSpeed(settings.speed / 100);
     save();
     update();
+  });
+
+  const volumeInput = $('volume');
+  volumeInput.value = settings.volume;
+  player.setVolume(settings.volume / 100);
+  volumeInput.addEventListener('input', () => {
+    settings.volume = Number(volumeInput.value);
+    player.setVolume(settings.volume / 100);
+    save();
   });
 
   document.querySelectorAll('[data-switch]').forEach(btn => {
@@ -176,5 +220,5 @@ export function createPlayback(container) {
   window.addEventListener('touchmove', manual, { passive: true });
   window.addEventListener('resize', () => { if (timeline) measureRows(); });
 
-  return { attach, pause };
+  return { render, pause };
 }

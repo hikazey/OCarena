@@ -18,6 +18,7 @@ export class Player {
     this.bpm = 100;
     this.speed = 1;
     this.on = { tone: true, metronome: false, countIn: true };
+    this.volume = 1;
     this.playing = false;
     this.voices = new Set();
   }
@@ -31,6 +32,12 @@ export class Player {
   setSwitch(name, value) {
     this.on[name] = value;
     this.#applySwitches();
+  }
+
+  /** 0 to 1. Squared, because loudness is not heard linearly. */
+  setVolume(volume) {
+    this.volume = volume;
+    this.master?.gain.setTargetAtTime(this.#level(), this.ctx.currentTime, 0.02);
   }
 
   setSpeed(speed) {
@@ -91,6 +98,8 @@ export class Player {
     return index;
   }
 
+  #level() { return this.volume ** 2 * 1.35; }
+
   get #rate() { return (this.bpm * this.speed) / 60; }
 
   #timeOf(beat) { return this.anchorTime + (beat - this.anchorBeat) / this.#rate; }
@@ -114,10 +123,13 @@ export class Player {
   #ensureAudio() {
     if (!this.ctx) {
       this.ctx = new AudioContext();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.#level();
+      this.master.connect(this.ctx.destination);
       this.bus = {};
       for (const name of ['tone', 'metronome', 'count']) {
         this.bus[name] = this.ctx.createGain();
-        this.bus[name].connect(this.ctx.destination);
+        this.bus[name].connect(this.master);
       }
       // A soft, nearly pure tone, close to an ocarina's.
       this.wave = this.ctx.createPeriodicWave(new Float32Array(4), new Float32Array([0, 1, 0.08, 0.05]));
