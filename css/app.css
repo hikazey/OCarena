@@ -198,3 +198,46 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; backgr
   #edit { grid-template-columns: 1fr; height: auto; }
   #source { height: 60vh; }
 }
+
+/* Playback */
+body:not(.editing) { padding-bottom: 5rem; }
+#song .event { border-radius: 8px; cursor: pointer; }
+#song .event:hover { background: rgb(168 147 122 / 0.12); }
+#song .event.current { background: #f7dfd2; box-shadow: inset 0 0 0 2px var(--accent); }
+
+.player {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.6rem 1.25rem;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+.player .group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.player button:disabled { opacity: 0.4; cursor: default; }
+#play { min-width: 5rem; }
+.position, .speed { font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+#speed { accent-color: var(--accent); width: 10rem; }
+#speed-label { min-width: 7.5rem; }
+.player [data-switch]::before { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.45rem; border-radius: 50%; border: 1.5px solid var(--clay-edge); }
+.player [data-switch][aria-pressed="true"] { background: var(--clay); border-color: var(--clay-edge); }
+.player [data-switch][aria-pressed="true"]::before { background: var(--accent); border-color: var(--accent); }
+
+/* Bars wider than the screen wrap; on phones, fit four notes across. */
+.measure { flex-wrap: wrap; }
+@media screen and (max-width: 600px) {
+  :root { --cell-w: calc((100vw - 2.5rem) / 4); --diagram-w: calc(var(--cell-w) - 8px); }
+  main { padding: 1rem; }
+  .measure { padding-left: 0; padding-right: 0; }
+  .toolbar { flex-wrap: wrap; gap: 0.4rem 1rem; padding: 0.5rem 1rem; }
+  .tools { margin-left: 0; gap: 0.35rem; }
+  .tools button, .tools select, .tools a.button { font-size: 0.8rem; padding: 0.3rem 0.5rem; }
+  .player { padding: 0.5rem 1rem; }
+  .player button { font-size: 0.8rem; padding: 0.3rem 0.55rem; }
+  body:not(.editing) { padding-bottom: 9rem; }
+}

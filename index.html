@@ -68,5 +68,23 @@ E5 q E5 q F5 q G5 q | G5 h r h</pre>
       </aside>
     </section>
   </main>
+
+  <footer id="player" class="player" aria-label="Playback">
+    <div class="group">
+      <button type="button" id="restart" title="Back to the first note">Restart</button>
+      <button type="button" id="play" class="primary" title="Space">Play</button>
+      <span id="position" class="position"></span>
+    </div>
+    <div class="group">
+      <button type="button" data-switch="countIn" title="Count one bar before the music starts">Count-in</button>
+      <button type="button" data-switch="metronome" title="Click on every beat">Metronome</button>
+      <button type="button" data-switch="tone" title="Play the melody">Melody</button>
+      <button type="button" data-switch="scroll" title="Scroll the page with the music">Auto-scroll</button>
+    </div>
+    <label class="group speed">Speed
+      <input type="range" id="speed" min="25" max="150" step="5">
+      <output id="speed-label" for="speed"></output>
+    </label>
+  </footer>
 </body>
 </html>

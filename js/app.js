@@ -2,6 +2,7 @@ import { parseSong } from './parser.js';
 import { loadInstrument } from './instrument.js';
 import { renderSong } from './song-view.js';
 import { midiToName } from './notes.js';
+import { createPlayback } from './playback.js';
 
 const STORE = { song: 'ocarena.song', layout: 'ocarena.layout' };
 const INSTRUMENT_URL = 'instruments/alto-c-12.json';
@@ -27,6 +28,7 @@ const els = {
 };
 
 let instrument;
+let playback;
 let text = '';
 let layoutId = localStorage.getItem(STORE.layout) || 'outline';
 
@@ -39,6 +41,7 @@ async function init() {
     return;
   }
   els.source.value = text;
+  playback = createPlayback(els.song);
 
   for (const s of SAMPLES) els.sample.append(new Option(s.name, s.file));
 
@@ -87,7 +90,9 @@ function route() {
   els.editSection.hidden = !editing;
   els.editTools.hidden = !editing;
   document.body.classList.toggle('editing', editing);
+  $('player').hidden = editing;
   if (editing) {
+    playback.pause();
     showProblems();
     els.source.focus();
   } else {
@@ -111,6 +116,7 @@ function renderView() {
   els.banner.textContent = `${n} problem${n === 1 ? '' : 's'} in the song text. Click to fix.`;
 
   renderSong(els.song, song, instrument, layoutId);
+  playback.attach(song, text);
 }
 
 function showProblems() {
