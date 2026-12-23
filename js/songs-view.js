@@ -24,7 +24,7 @@ export function createSongsView({ instrument, open, currentId, onRemoved }) {
     $('songs-empty').hidden = shown.length > 0;
     $('songs-empty').textContent = songs.length
       ? 'No songs match that search.'
-      : 'No songs yet. Start a new one, import an ABC tune, or add a sample.';
+      : 'No songs yet. Start a new one, import one, or add a sample.';
   }
 
   function row({ id, text, song }) {

@@ -24,7 +24,7 @@
     </div>
 
     <div id="edit-tools" class="tools" hidden>
-      <button type="button" data-import>Import ABC</button>
+      <button type="button" data-import>Import</button>
       <button type="button" id="done-btn" class="primary" title="Esc or Ctrl+Enter">Done</button>
     </div>
 
@@ -32,7 +32,7 @@
       <select id="sample" aria-label="Add a sample song">
         <option value="">Add a sample…</option>
       </select>
-      <button type="button" data-import>Import ABC</button>
+      <button type="button" data-import>Import</button>
       <button type="button" id="new-song" class="primary">New song</button>
     </div>
   </header>
@@ -122,11 +122,12 @@ E5 q E5 q F5 q G5 q | G5 h r h</pre>
   </footer>
 
   <dialog id="import-dialog" class="dialog" aria-labelledby="import-title">
-    <h2 id="import-title">Import ABC</h2>
-    <p>Paste a tune in ABC notation, or open an .abc file. It should start with lines like <code>X:1</code>, <code>T:</code> and <code>K:</code>.</p>
-    <textarea id="abc-source" spellcheck="false" autocomplete="off" aria-label="ABC notation"></textarea>
-    <label class="file">Open a file <input type="file" id="abc-file" accept=".abc,.txt,text/plain"></label>
-    <label id="abc-tune-row" hidden>Tune <select id="abc-tune"></select></label>
+    <h2 id="import-title">Import a song</h2>
+    <p>Open a MusicXML, MIDI or ABC file. MusicXML works best: MuseScore and most notation apps can export it.</p>
+    <label class="file">Open a file <input type="file" id="abc-file" accept=".musicxml,.mxl,.xml,.mid,.midi,.abc,.txt"></label>
+    <label for="abc-source">Or paste ABC notation</label>
+    <textarea id="abc-source" spellcheck="false" autocomplete="off"></textarea>
+    <label id="abc-tune-row" hidden>Tune or part <select id="abc-tune"></select></label>
     <ul id="abc-report" class="report" aria-live="polite"></ul>
     <div class="dialog-actions">
       <button type="button" id="abc-cancel">Cancel</button>

@@ -1,7 +1,9 @@
-// The "Import ABC" window: paste or open a file, pick a tune, preview what
+// The Import window: paste ABC or open a music file, pick a tune or part, preview what
 // will happen, and hand the converted song text back.
 
 import { abcToSong, splitTunes } from './abc.js';
+import { readMidi } from './midi.js';
+import { readMusicXml, unpackMxl } from './musicxml.js';
 import { parseSong } from './parser.js';
 import { bestShift, countUnplayable, setTranspose } from './transpose.js';
 
@@ -13,14 +15,50 @@ export function createImportDialog(instrument, onImport) {
   const picker = $('abc-tune');
   const report = $('abc-report');
   const submit = $('abc-import');
-  let tunes = [];
+  let tunes = []; // [{ label, title, convert }]
   let result = null;
 
-  function readTunes() {
-    tunes = splitTunes(source.value);
-    picker.replaceChildren(...tunes.map((t, i) => new Option(t.title, i)));
+  function show(list) {
+    tunes = list;
+    picker.replaceChildren(...tunes.map((t, i) => new Option(t.label, i)));
     $('abc-tune-row').hidden = tunes.length < 2;
     convert();
+  }
+
+  function readAbc() {
+    show(splitTunes(source.value).map(t => ({
+      label: t.title,
+      title: t.title,
+      convert: () => {
+        if (!/^K:/m.test(t.abc) && !t.abc.includes('|')) throw new Error("That doesn't look like ABC notation.");
+        return abcToSong(t);
+      },
+    })));
+  }
+
+  /** Works out the format from the contents, since file extensions can mislead. */
+  async function readFile(file) {
+    const buffer = await file.arrayBuffer();
+    const magic = String.fromCharCode(...new Uint8Array(buffer.slice(0, 4)));
+    const name = file.name.replace(/\.[^.]*$/, '').replace(/_/g, ' ');
+    source.value = '';
+    if (!buffer.byteLength) throw new Error('That file is empty.');
+    if (magic === 'MThd') return show(readMidi(buffer, name));
+    let text;
+    if (magic.startsWith('PK')) {
+      text = await unpackMxl(buffer);
+    } else {
+      const start = new Uint8Array(buffer.slice(0, 2));
+      const utf16 = start[0] === 0xff && start[1] === 0xfe ? 'utf-16le' : start[0] === 0xfe && start[1] === 0xff ? 'utf-16be' : 'utf-8';
+      text = new TextDecoder(utf16).decode(buffer);
+    }
+    if (/^\s*</.test(text)) {
+      const parts = readMusicXml(text);
+      if (!parts.length) throw new Error('No notes found in that file.');
+      return show(parts.map(p => ({ ...p, title: p.title === 'Untitled' ? name : p.title })));
+    }
+    source.value = text;
+    return readAbc();
   }
 
   function convert() {
@@ -30,12 +68,19 @@ export function createImportDialog(instrument, onImport) {
     const tune = tunes[picker.value || 0];
     if (!tune) return;
 
-    const { text, warnings } = abcToSong(tune);
+    let converted;
+    try {
+      converted = tune.convert();
+    } catch (err) {
+      line(err.message, 'error');
+      return;
+    }
+    const { warnings } = converted;
+    const text = converted.text.replace(/^title: Untitled$/m, () => `title: ${tune.title}`);
     const song = parseSong(text);
     const midis = notesOf(song);
-    const looksLikeAbc = /^K:/m.test(tune.abc) || tune.abc.includes('|');
-    if (!midis.length || !looksLikeAbc) {
-      line('No notes found. Is this ABC notation?', 'error');
+    if (!midis.length) {
+      line('No notes found.', 'error');
       return;
     }
 
@@ -63,14 +108,18 @@ export function createImportDialog(instrument, onImport) {
   }
 
   let timer;
-  source.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(readTunes, 200); });
+  source.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(readAbc, 200); });
   picker.addEventListener('change', convert);
   $('abc-file').addEventListener('change', async e => {
     const file = e.target.files[0];
     e.target.value = '';
     if (!file) return;
-    source.value = await file.text();
-    readTunes();
+    try {
+      await readFile(file);
+    } catch (err) {
+      show([]);
+      line(err.message, 'error');
+    }
   });
   $('abc-cancel').addEventListener('click', () => dialog.close());
   submit.addEventListener('click', () => {
@@ -80,7 +129,7 @@ export function createImportDialog(instrument, onImport) {
     onImport(result);
   });
 
-  return () => { readTunes(); dialog.showModal(); source.focus(); };
+  return () => { readAbc(); dialog.showModal(); source.focus(); };
 }
 
 /** Written pitches (before the song's own transpose), one per struck note. */
