@@ -192,7 +192,7 @@ async function copyResults() {
   const text = lines.join('\n');
   try {
     await navigator.clipboard.writeText(text);
-    toast('Results copied. Paste them into the chat.');
+    toast('Results copied.');
   } catch {
     prompt('Copy these results:', text);
   }

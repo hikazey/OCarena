@@ -1,12 +1,14 @@
 import { parseSong } from './parser.js';
 import { loadInstrument } from './instrument.js';
 import { renderSong } from './song-view.js';
+import * as library from './library.js';
 import { midiToName } from './notes.js';
 import { createPlayback } from './playback.js';
 import { createImportDialog, notesOf, plural } from './import-dialog.js';
+import { attempt, createSongsView } from './songs-view.js';
 import { bestShift, countUnplayable, setTranspose } from './transpose.js';
 
-const STORE = { song: 'ocarena.song', layout: 'ocarena.layout' };
+const STORE = { layout: 'ocarena.layout' };
 const INSTRUMENT_URL = 'instruments/alto-c-12.json';
 const SAMPLES = [
   { file: 'songs/ode-to-joy.txt', name: 'Ode to Joy' },
@@ -31,58 +33,67 @@ const els = {
 
 let instrument;
 let playback;
+let songsView;
+let songId = null; // null when no song is open
 let text = '';
 let layoutId = localStorage.getItem(STORE.layout) || 'outline';
 
 async function init() {
   try {
     instrument = await loadInstrument(INSTRUMENT_URL);
-    text = localStorage.getItem(STORE.song) ?? await fetchText(SAMPLES[0].file);
+    if (library.isNew()) library.setCurrent(library.add(await fetchText(SAMPLES[0].file)).id);
+    library.migrate();
   } catch (err) {
     els.song.textContent = `${err.message}. Serve this folder over http (for example: python -m http.server).`;
     return;
   }
-  els.source.value = text;
+  const first = library.getCurrent() || library.list()[0];
+  if (first) load(first);
+
   playback = createPlayback(els.song);
+  songsView = createSongsView({
+    instrument,
+    open: openSong,
+    currentId: () => songId,
+    onRemoved: id => { if (id === songId) songId = null; },
+  });
 
   for (const s of SAMPLES) els.sample.append(new Option(s.name, s.file));
 
   els.layout.addEventListener('change', () => setLayout(els.layout.value));
   $('print').addEventListener('click', () => window.print());
-  $('edit-btn').addEventListener('click', () => { location.hash = 'edit'; });
-  $('done-btn').addEventListener('click', () => { location.hash = ''; });
-  els.banner.addEventListener('click', () => { location.hash = 'edit'; });
+  $('songs-btn').addEventListener('click', () => go('songs'));
+  $('edit-btn').addEventListener('click', () => go('edit'));
+  $('done-btn').addEventListener('click', () => go(''));
+  els.banner.addEventListener('click', () => go('edit'));
 
   let timer;
   els.source.addEventListener('input', () => {
+    text = els.source.value;
+    store();
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      text = els.source.value;
-      localStorage.setItem(STORE.song, text);
-      showProblems();
-    }, 200);
+    timer = setTimeout(showProblems, 200);
   });
   els.source.addEventListener('keydown', e => {
     if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) {
       e.preventDefault();
-      location.hash = '';
+      go('');
     }
   });
 
+  $('new-song').addEventListener('click', () => addSong('title: New song\nbpm: 100\ntime: 4/4\n\n', { edit: true }));
   els.sample.addEventListener('change', async () => {
     const file = els.sample.value;
     els.sample.value = '';
     if (!file) return;
-    if (els.source.value.trim() && !confirm('Replace the current song with this sample?')) return;
-    setText(await fetchText(file));
-    showProblems();
+    const sample = await fetchText(file);
+    const existing = library.list().find(s => s.text === sample);
+    if (existing) openSong(existing.id);
+    else addSong(sample);
   });
 
-  const openImport = createImportDialog(instrument, song => {
-    setText(song);
-    location.hash = '';
-  });
-  $('import-btn').addEventListener('click', openImport);
+  const openImport = createImportDialog(instrument, song => addSong(song));
+  document.querySelectorAll('[data-import]').forEach(b => b.addEventListener('click', openImport));
 
   $('transpose-down').addEventListener('click', () => transpose(parseSong(text).meta.transpose - 1));
   $('transpose-up').addEventListener('click', () => transpose(parseSong(text).meta.transpose + 1));
@@ -93,29 +104,63 @@ async function init() {
   route();
 }
 
-function setText(value) {
-  text = value;
-  els.source.value = value;
-  localStorage.setItem(STORE.song, value);
+// ---- Songs ----
+
+function load(song) {
+  songId = song.id;
+  text = song.text;
+  els.source.value = text;
+  library.setCurrent(songId);
+}
+
+function openSong(id, { edit = false } = {}) {
+  const song = library.get(id);
+  if (!song) { songsView.render(); return; } // deleted in another tab
+  load(song);
+  store(); // marks it as the latest used
+  window.scrollTo(0, 0);
+  go(edit ? 'edit' : '');
+}
+
+function addSong(value, options) {
+  const song = attempt(() => library.add(value));
+  if (song) openSong(song.id, options);
+}
+
+function store() {
+  if (songId) attempt(() => library.save(songId, text));
 }
 
 function transpose(shift) {
-  setText(setTranspose(text, shift));
+  text = setTranspose(text, shift);
+  els.source.value = text;
+  store();
   renderView();
 }
 
+// ---- Screens ----
+
+/** Switches screen: '' (song), 'edit' or 'songs'. */
+function go(screen) {
+  if (location.hash.slice(1) === screen) route();
+  else location.hash = screen;
+}
+
 function route() {
-  const editing = location.hash === '#edit';
-  els.viewSection.hidden = editing;
-  els.viewTools.hidden = editing;
-  els.editSection.hidden = !editing;
-  els.editTools.hidden = !editing;
-  document.body.classList.toggle('editing', editing);
-  $('player').hidden = editing;
-  if (editing) {
-    playback.pause();
+  let screen = ['edit', 'songs'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'view';
+  if (!songId) screen = 'songs'; // nothing to show or edit
+  els.viewSection.hidden = els.viewTools.hidden = $('player').hidden = screen !== 'view';
+  els.editSection.hidden = els.editTools.hidden = screen !== 'edit';
+  $('songs').hidden = $('songs-tools').hidden = screen !== 'songs';
+  document.body.classList.toggle('viewing', screen === 'view');
+  if (screen !== 'view') playback.pause();
+
+  if (screen === 'edit') {
     showProblems();
     els.source.focus();
+  } else if (screen === 'songs') {
+    document.title = 'Songs \u00B7 OCarena';
+    songsView.render();
   } else {
     renderView();
   }
@@ -143,7 +188,7 @@ function renderView() {
   els.banner.hidden = n === 0;
   els.banner.textContent = `${n} problem${n === 1 ? '' : 's'} in the song text. Click to fix.`;
 
-  playback.render(song, text, () => renderSong(els.song, song, instrument, layoutId));
+  playback.render(song, `${songId}\n${text}`, () => renderSong(els.song, song, instrument, layoutId));
 }
 
 function showProblems() {
@@ -180,7 +225,7 @@ function setLayout(id) {
   layoutId = id;
   localStorage.setItem(STORE.layout, id);
   els.layout.value = id;
-  if (location.hash !== '#edit') renderView();
+  if (!els.viewSection.hidden && songId) renderView();
 }
 
 async function fetchText(url) {

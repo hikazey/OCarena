@@ -13,6 +13,7 @@
     <span class="brand">OCarena</span>
 
     <div id="view-tools" class="tools">
+      <button type="button" id="songs-btn">Songs</button>
       <select id="layout" aria-label="Diagram style">
         <option value="outline">Outline diagram</option>
         <option value="dots">Dot chart</option>
@@ -23,11 +24,16 @@
     </div>
 
     <div id="edit-tools" class="tools" hidden>
-      <select id="sample" aria-label="Load a sample song">
-        <option value="">Load sample…</option>
-      </select>
-      <button type="button" id="import-btn">Import ABC</button>
+      <button type="button" data-import>Import ABC</button>
       <button type="button" id="done-btn" class="primary" title="Esc or Ctrl+Enter">Done</button>
+    </div>
+
+    <div id="songs-tools" class="tools" hidden>
+      <select id="sample" aria-label="Add a sample song">
+        <option value="">Add a sample…</option>
+      </select>
+      <button type="button" data-import>Import ABC</button>
+      <button type="button" id="new-song" class="primary">New song</button>
     </div>
   </header>
 
@@ -53,6 +59,19 @@
       </div>
       <button type="button" id="problems-banner" class="banner" hidden></button>
       <div id="song"></div>
+    </section>
+
+    <section id="songs" hidden>
+      <h1>Songs</h1>
+      <input type="search" id="song-search" placeholder="Search titles" aria-label="Search titles" hidden>
+      <ul id="song-list" class="song-list"></ul>
+      <p id="songs-empty" class="empty" hidden></p>
+      <div class="backup">
+        <p>Songs are saved in this browser only. Save a backup to keep them safe or move them to another browser.</p>
+        <button type="button" id="backup">Save a backup</button>
+        <button type="button" id="restore-btn">Restore a backup</button>
+        <input type="file" id="restore-file" accept=".json,application/json" hidden>
+      </div>
     </section>
 
     <section id="edit" hidden>
@@ -111,8 +130,10 @@ E5 q E5 q F5 q G5 q | G5 h r h</pre>
     <ul id="abc-report" class="report" aria-live="polite"></ul>
     <div class="dialog-actions">
       <button type="button" id="abc-cancel">Cancel</button>
-      <button type="button" id="abc-import" class="primary" disabled>Replace my song with this</button>
+      <button type="button" id="abc-import" class="primary" disabled>Add to my songs</button>
     </div>
   </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>
